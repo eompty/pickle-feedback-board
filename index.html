@@ -93,8 +93,9 @@
          background:rgba(14,17,22,.98);border-top:1px solid var(--line)}
   footer.on{display:flex}
   footer button{flex:1}
-  .toast{position:fixed;left:50%;bottom:140px;transform:translateX(-50%);background:#26303f;color:#fff;padding:9px 15px;border-radius:999px;
-         font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;max-width:86vw;text-align:center}
+  .toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:#26303f;color:#fff;padding:9px 15px;
+         border-radius:999px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;max-width:86vw;text-align:center;
+         box-shadow:0 6px 20px rgba(0,0,0,.45)}
   .toast.on{opacity:1}
   @media (min-width:721px){
     .thumb img{height:54px}
@@ -131,7 +132,7 @@
   <div id="board">
     <div id="frameBox">
       <img id="vimg" alt="현재 프레임">
-      <canvas id="vc"></canvas>
+      <canvas id="vc" role="img" aria-label="프레임 위에 그리는 캔버스"></canvas>
     </div>
     <div id="nav">
       <button class="navbtn" id="prevCut" title="이전 컷">◀ 컷</button>
@@ -556,6 +557,7 @@
     }
     S.strokes = []; S.basePng = null;
     $("vtext").value = "";
+    setDrawing(false);
     persist(); renderList(); markStrip(); renderFrameNotes(); paint();
     toast("저장했어요 · " + f.label);
   }
