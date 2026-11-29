@@ -523,6 +523,7 @@
     setTimeout(function () {
       if (b.dataset.armed === "1") { b.dataset.armed = ""; b.textContent = "삭제"; }
     }, 6000);
+  }
 
   function editItem(id) {
     var it = S.items.filter(function (x) { return x.id === id; })[0];
