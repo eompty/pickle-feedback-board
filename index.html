@@ -512,9 +512,17 @@
       b.onclick = function () { editItem(b.getAttribute("data-edit")); };
     });
     box.querySelectorAll("[data-del]").forEach(function (b) {
-      b.onclick = function () { removeItem(b.getAttribute("data-del")); };
+      b.onclick = function () { armDelete(b, b.getAttribute("data-del")); };
     });
   }
+
+  /* 삭제는 두 번 눌러 확인 (6초 안에) */
+  function armDelete(b, id) {
+    if (b.dataset.armed === "1") { removeItem(id); return; }
+    b.dataset.armed = "1"; b.textContent = "삭제 확인";
+    setTimeout(function () {
+      if (b.dataset.armed === "1") { b.dataset.armed = ""; b.textContent = "삭제"; }
+    }, 6000);
 
   function editItem(id) {
     var it = S.items.filter(function (x) { return x.id === id; })[0];
@@ -623,11 +631,7 @@
       };
     });
     list.querySelectorAll("[data-del]").forEach(function (b) {
-      b.onclick = function () {
-        if (b.dataset.armed === "1") { removeItem(b.getAttribute("data-del")); return; }
-        b.dataset.armed = "1"; b.textContent = "삭제 확인";
-        setTimeout(function () { if (b.dataset.armed === "1") { b.dataset.armed = ""; b.textContent = "삭제"; } }, 2500);
-      };
+      b.onclick = function () { armDelete(b, b.getAttribute("data-del")); };
     });
     list.querySelectorAll("[data-goto]").forEach(function (b) {
       b.onclick = function () {
