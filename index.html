@@ -46,7 +46,7 @@
   #board.on{display:block}
   #frameBox{position:relative;margin:4px auto 0;display:block;width:fit-content;max-width:100%;background:#05070a;
             border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;line-height:0}
-  #vimg{display:block;max-width:100%;max-height:54vh;width:auto;height:auto;-webkit-user-select:none;user-select:none;pointer-events:none}
+  #vimg{display:block;-webkit-user-select:none;user-select:none;pointer-events:none}
   #vc{position:absolute;left:0;top:0;touch-action:auto}
   #nav{display:flex;align-items:center;gap:6px;margin:8px 0 0}
   #nav .navbtn{flex:0 0 auto;padding:9px 8px;font-size:12px;white-space:nowrap}
@@ -97,7 +97,6 @@
          font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:60;max-width:86vw;text-align:center}
   .toast.on{opacity:1}
   @media (min-width:721px){
-    #vimg{max-height:60vh}
     .thumb img{height:54px}
   }
 </style>
@@ -341,14 +340,30 @@
     $("cancelEdit").style.display = "none";
     var f = S.board.frames[i];
     var img = $("vimg");
-    img.onload = function () { fitCanvas(); paint(); };
+    img.onload = function () { layoutFrame(); };
     img.src = f.src;
-    if (img.complete) { fitCanvas(); paint(); }
+    if (img.complete) { layoutFrame(); }
     $("vlabel").textContent = f.label + "  (" + (i + 1) + "/" + S.board.frames.length + ")";
     $("vhint").textContent = "";
     markStrip();
     renderFrameNotes();
-    if (S.drawing) { /* keep drawing mode */ }
+  }
+
+  /* 프레임을 화면 폭·높이에 꽉 차게(작은 프레임은 최대 3배 확대) 배치 */
+  function layoutFrame() {
+    var img = $("vimg"), box = $("frameBox");
+    var nw = img.naturalWidth || 16, nh = img.naturalHeight || 9;
+    var maxW = Math.min(window.innerWidth - 24, 900);
+    var maxH = Math.max(200, Math.round(window.innerHeight * 0.54));
+    var w = Math.min(maxW, nw * 3);
+    var h = w * nh / nw;
+    if (h > maxH) { h = maxH; w = h * nw / nh; }
+    w = Math.round(w); h = Math.round(h);
+    box.style.width = w + "px";
+    img.style.width = w + "px";
+    img.style.height = h + "px";
+    fitCanvas();
+    paint();
   }
 
   function stepFrame(d) {
@@ -740,9 +755,9 @@
     if (e.key === "ArrowRight") { e.preventDefault(); if (e.shiftKey) stepCut(1); else stepFrame(1); }
   });
 
-  window.addEventListener("resize", function () { if (S.board) { fitCanvas(); paint(); } });
+  window.addEventListener("resize", function () { if (S.board) { layoutFrame(); } });
   window.addEventListener("orientationchange", function () {
-    if (S.board) setTimeout(function () { fitCanvas(); paint(); }, 300);
+    if (S.board) setTimeout(function () { layoutFrame(); }, 300);
   });
 
   cv().addEventListener("pointerdown", onDown);
